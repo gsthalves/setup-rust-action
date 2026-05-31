@@ -1,0 +1,38 @@
+name: Setup Rust
+description: Install Rust toolchain with optional components and configure dependency caching. Optionally installs Zig and cargo-lambda for Lambda builds.
+
+inputs:
+  toolchain:
+    description: Rust toolchain to install (stable, nightly, or a specific version)
+    required: false
+    default: stable
+  components:
+    description: Comma-separated list of components to install (e.g. rustfmt, clippy)
+    required: false
+    default: rustfmt, clippy
+  lambda:
+    description: Install Zig and cargo-lambda for cross-compiling Lambda functions
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Install Rust toolchain
+      uses: dtolnay/rust-toolchain@master
+      with:
+        toolchain: ${{ inputs.toolchain }}
+        components: ${{ inputs.components }}
+
+    - name: Cache Rust dependencies
+      uses: Swatinem/rust-cache@v2
+
+    - name: Setup Zig
+      if: ${{ inputs.lambda == 'true' }}
+      uses: mlugg/setup-zig@v2
+      with:
+        version: 0.14.1
+
+    - name: Setup cargo-lambda
+      if: ${{ inputs.lambda == 'true' }}
+      uses: zerj9/setup-cargo-lambda@v0.1.2
